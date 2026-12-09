@@ -1,17 +1,16 @@
 <script>
   import TreeNode from './TreeNode.svelte';
 
-  let { name = null, value, path = '$', depth = 0, query = '', fields = [], onpick } = $props();
+  let { name = null, value, path = '$', depth = 0, query = '', hidden = [], onpick } = $props();
 
   const isObj = (v) => v !== null && typeof v === 'object';
   const isArr = Array.isArray(value);
   const complex = isObj(value);
   const all = complex ? (isArr ? value.map((v, i) => [i, v]) : Object.entries(value)) : [];
 
-  // Filter field hanya berlaku pada object yang punya minimal satu field terpilih,
-  // jadi object pembungkus (mis. {data: [...]}) tetap tampil utuh.
-  const filtered = $derived(!isArr && complex && fields.length > 0 && fields.some((f) => f in value));
-  const entries = $derived(filtered ? all.filter(([k]) => fields.includes(k)) : all);
+  // Field yang dipilih user disembunyikan di semua object
+  const entries = $derived(!isArr && complex && hidden.length ? all.filter(([k]) => !hidden.includes(k)) : all);
+  const filtered = $derived(entries.length !== all.length);
 
   let open = $state(depth < 2);
 
@@ -49,7 +48,7 @@
 {#if complex && open}
   <div class="children">
     {#each entries as [k, v] (k)}
-      <TreeNode name={k} value={v} path={childPath(k)} depth={depth + 1} {query} {fields} {onpick} />
+      <TreeNode name={k} value={v} path={childPath(k)} depth={depth + 1} {query} {hidden} {onpick} />
     {/each}
   </div>
 {/if}

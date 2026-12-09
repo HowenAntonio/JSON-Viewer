@@ -5,7 +5,7 @@
   let query = $state('');
   let picked = $state('');
   let copied = $state(false);
-  let fields = $state([]); // field yang ditampilkan; kosong = tampilkan semua
+  let hidden = $state([]); // field yang disembunyikan; kosong = tampilkan semua
   let fieldSearch = $state('');
 
   // Kumpulkan semua key dari object (dibatasi agar tetap ringan di file besar)
@@ -26,7 +26,7 @@
   );
 
   function toggleField(k) {
-    fields = fields.includes(k) ? fields.filter((f) => f !== k) : [...fields, k];
+    hidden = hidden.includes(k) ? hidden.filter((f) => f !== k) : [...hidden, k];
   }
 
   // Parse + pesan error (dengan baris/kolom bila tersedia)
@@ -106,25 +106,25 @@
     {/if}
   </div>
   {#if allKeys.length}
-    <details class="fields" open={fields.length > 0 || allKeys.length > 0}>
+    <details class="fields" open>
       <summary>
-        Field yang ditampilkan
-        <span class="muted">{fields.length ? `${fields.length} dipilih` : 'semua'}</span>
+        Sembunyikan field
+        <span class="muted">{hidden.length ? `${hidden.length} disembunyikan` : 'semua tampil'}</span>
       </summary>
       <div class="bar">
         <input type="search" placeholder="Cari field…" bind:value={fieldSearch} />
-        <button onclick={() => (fields = [])} disabled={!fields.length}>Tampilkan semua</button>
+        <button onclick={() => (hidden = [])} disabled={!hidden.length}>Tampilkan semua</button>
       </div>
       <div class="chips">
         {#each visibleKeys as k (k)}
-          <button class="chip" class:on={fields.includes(k)} onclick={() => toggleField(k)}>{k}</button>
+          <button class="chip" class:on={hidden.includes(k)} onclick={() => toggleField(k)}>{k}</button>
         {/each}
       </div>
     </details>
   {/if}
   <div class="tree">
     {#key treeKey}
-      <TreeNode value={result.data} query={query.trim().toLowerCase()} {fields} onpick={copyPath} />
+      <TreeNode value={result.data} query={query.trim().toLowerCase()} {hidden} onpick={copyPath} />
     {/key}
   </div>
 {/if}
@@ -143,7 +143,7 @@
   .fields summary { cursor: pointer; font-weight: 600; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; max-height: 160px; overflow: auto; }
   .chip { font-size: 12px; padding: 2px 10px; border-radius: 999px; font-family: ui-monospace, Consolas, monospace; }
-  .chip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .chip.on { text-decoration: line-through; color: var(--muted); border-style: dashed; opacity: 0.7; }
   .tree {
     font: 13px/1.6 ui-monospace, Consolas, monospace;
     border: 1px solid var(--border); border-radius: 6px; padding: 12px; overflow: auto;
