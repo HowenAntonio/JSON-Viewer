@@ -5,6 +5,29 @@
   let query = $state('');
   let picked = $state('');
   let copied = $state(false);
+  let fields = $state([]); // field yang ditampilkan; kosong = tampilkan semua
+  let fieldSearch = $state('');
+
+  // Kumpulkan semua key dari object (dibatasi agar tetap ringan di file besar)
+  const allKeys = $derived.by(() => {
+    const keys = new Set();
+    let budget = 20000;
+    const walk = (v) => {
+      if (v === null || typeof v !== 'object' || budget-- <= 0) return;
+      if (Array.isArray(v)) v.forEach(walk);
+      else for (const k in v) { keys.add(k); walk(v[k]); }
+    };
+    if (result.data !== undefined) walk(result.data);
+    return [...keys];
+  });
+
+  const visibleKeys = $derived(
+    allKeys.filter((k) => k.toLowerCase().includes(fieldSearch.trim().toLowerCase()))
+  );
+
+  function toggleField(k) {
+    fields = fields.includes(k) ? fields.filter((f) => f !== k) : [...fields, k];
+  }
 
   // Parse + pesan error (dengan baris/kolom bila tersedia)
   const result = $derived.by(() => {
@@ -82,9 +105,26 @@
       <span class="muted">Klik node untuk copy path</span>
     {/if}
   </div>
+  {#if allKeys.length}
+    <details class="fields" open={fields.length > 0 || allKeys.length > 0}>
+      <summary>
+        Field yang ditampilkan
+        <span class="muted">{fields.length ? `${fields.length} dipilih` : 'semua'}</span>
+      </summary>
+      <div class="bar">
+        <input type="search" placeholder="Cari field…" bind:value={fieldSearch} />
+        <button onclick={() => (fields = [])} disabled={!fields.length}>Tampilkan semua</button>
+      </div>
+      <div class="chips">
+        {#each visibleKeys as k (k)}
+          <button class="chip" class:on={fields.includes(k)} onclick={() => toggleField(k)}>{k}</button>
+        {/each}
+      </div>
+    </details>
+  {/if}
   <div class="tree">
     {#key treeKey}
-      <TreeNode value={result.data} query={query.trim().toLowerCase()} onpick={copyPath} />
+      <TreeNode value={result.data} query={query.trim().toLowerCase()} {fields} onpick={copyPath} />
     {/key}
   </div>
 {/if}
@@ -99,6 +139,11 @@
   .error { color: var(--c-error); font-family: ui-monospace, Consolas, monospace; }
   .muted { color: var(--muted); font-size: 13px; }
   .path { background: var(--surface); padding: 2px 8px; border-radius: 4px; }
+  .fields { margin: 12px 0; }
+  .fields summary { cursor: pointer; font-weight: 600; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; max-height: 160px; overflow: auto; }
+  .chip { font-size: 12px; padding: 2px 10px; border-radius: 999px; font-family: ui-monospace, Consolas, monospace; }
+  .chip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
   .tree {
     font: 13px/1.6 ui-monospace, Consolas, monospace;
     border: 1px solid var(--border); border-radius: 6px; padding: 12px; overflow: auto;

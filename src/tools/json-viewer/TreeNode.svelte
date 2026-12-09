@@ -1,12 +1,17 @@
 <script>
   import TreeNode from './TreeNode.svelte';
 
-  let { name = null, value, path = '$', depth = 0, query = '', onpick } = $props();
+  let { name = null, value, path = '$', depth = 0, query = '', fields = [], onpick } = $props();
 
   const isObj = (v) => v !== null && typeof v === 'object';
   const isArr = Array.isArray(value);
   const complex = isObj(value);
-  const entries = complex ? (isArr ? value.map((v, i) => [i, v]) : Object.entries(value)) : [];
+  const all = complex ? (isArr ? value.map((v, i) => [i, v]) : Object.entries(value)) : [];
+
+  // Filter field hanya berlaku pada object yang punya minimal satu field terpilih,
+  // jadi object pembungkus (mis. {data: [...]}) tetap tampil utuh.
+  const filtered = $derived(!isArr && complex && fields.length > 0 && fields.some((f) => f in value));
+  const entries = $derived(filtered ? all.filter(([k]) => fields.includes(k)) : all);
 
   let open = $state(depth < 2);
 
@@ -32,7 +37,7 @@
   <span class="line" onclick={() => onpick?.(path)} title={path}>
     {#if name !== null}<span class="key">{name}</span><span class="sep">: </span>{/if}
     {#if complex}
-      <span class="muted">{isArr ? `[${entries.length}]` : `{${entries.length}}`}</span>
+      <span class="muted">{isArr ? `[${entries.length}]` : filtered ? `{${entries.length}/${all.length}}` : `{${entries.length}}`}</span>
     {:else if type === 'string'}
       <span class="string">"{value}"</span>
     {:else}
@@ -44,7 +49,7 @@
 {#if complex && open}
   <div class="children">
     {#each entries as [k, v] (k)}
-      <TreeNode name={k} value={v} path={childPath(k)} depth={depth + 1} {query} {onpick} />
+      <TreeNode name={k} value={v} path={childPath(k)} depth={depth + 1} {query} {fields} {onpick} />
     {/each}
   </div>
 {/if}
