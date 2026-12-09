@@ -25,6 +25,32 @@
     allKeys.filter((k) => k.toLowerCase().includes(fieldSearch.trim().toLowerCase()))
   );
 
+  // JSON hasil setelah field yang dipilih dibuang (di semua level, sama seperti tampilan tree)
+  function strip(v) {
+    if (Array.isArray(v)) return v.map(strip);
+    if (v !== null && typeof v === 'object') {
+      const out = {};
+      for (const k in v) if (!hidden.includes(k)) out[k] = strip(v[k]);
+      return out;
+    }
+    return v;
+  }
+  const resultJson = $derived(result.data !== undefined ? JSON.stringify(strip(result.data), null, 2) : '');
+
+  let copiedJson = $state(false);
+  async function copyResult() {
+    try {
+      await navigator.clipboard.writeText(resultJson);
+      copiedJson = true;
+      setTimeout(() => (copiedJson = false), 1500);
+    } catch {}
+  }
+
+  function applyResult() {
+    text = resultJson;
+    hidden = [];
+  }
+
   function toggleField(k) {
     hidden = hidden.includes(k) ? hidden.filter((f) => f !== k) : [...hidden, k];
   }
@@ -114,6 +140,8 @@
       <div class="bar">
         <input type="search" placeholder="Cari field…" bind:value={fieldSearch} />
         <button onclick={() => (hidden = [])} disabled={!hidden.length}>Tampilkan semua</button>
+        <button onclick={copyResult}>{copiedJson ? 'Tersalin ✓' : 'Copy hasil JSON'}</button>
+        <button onclick={applyResult} disabled={!hidden.length} title="Ganti isi input dengan JSON hasil">Terapkan ke input</button>
       </div>
       <div class="chips">
         {#each visibleKeys as k (k)}
