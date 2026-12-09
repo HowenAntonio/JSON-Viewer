@@ -1,0 +1,67 @@
+:root {
+  --bg: #fff;
+  --fg: #1f2328;
+  --muted: #6b7280;
+  --border: #d8dee4;
+  --surface: #f6f8fa;
+  --accent: #2563eb;
+  --c-key: #7c3aed;
+  --c-string: #15803d;
+  --c-number: #b45309;
+  --c-bool: #2563eb;
+  --c-null: #6b7280;
+  --c-error: #dc2626;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --muted: #8b949e;
+    --border: #30363d;
+    --surface: #161b22;
+    --accent: #58a6ff;
+    --c-key: #d2a8ff;
+    --c-string: #7ee787;
+    --c-number: #ffa657;
+    --c-bool: #79c0ff;
+    --c-null: #8b949e;
+    --c-error: #ff7b72;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 15px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+a { color: var(--accent); text-decoration: none; }
+header {
+  display: flex; align-items: center; gap: 24px;
+  padding: 12px 24px; border-bottom: 1px solid var(--border);
+}
+.brand { font-weight: 700; color: var(--fg); }
+nav { display: flex; gap: 16px; }
+nav a { color: var(--muted); }
+nav a.active { color: var(--fg); font-weight: 600; }
+main { max-width: 1100px; margin: 0 auto; padding: 24px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.card {
+  display: flex; flex-direction: column; gap: 4px; padding: 16px;
+  border: 1px solid var(--border); border-radius: 8px; color: var(--fg);
+}
+.card:hover { border-color: var(--accent); }
+.card span { color: var(--muted); font-size: 14px; }
+button, input[type='search'] {
+  font: inherit; color: var(--fg); background: var(--surface);
+  border: 1px solid var(--border); border-radius: 6px; padding: 6px 12px;
+}
+button { cursor: pointer; }
+button:hover { border-color: var(--accent); }
+textarea {
+  width: 100%; min-height: 180px; resize: vertical; padding: 12px;
+  font: 13px/1.5 ui-monospace, Consolas, monospace;
+  color: var(--fg); background: var(--surface);
+  border: 1px solid var(--border); border-radius: 6px;
+}
