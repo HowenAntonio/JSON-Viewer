@@ -1,21 +1,26 @@
-# Tools
+# JSON Viewer
 
-Kumpulan tool kecil yang berjalan 100% di browser (tanpa backend). Stack: Vite + Svelte 5.
+Tool untuk melihat JSON sebagai tree, menyembunyikan field yang tidak diperlukan, lalu menyalin hasilnya.
+Berjalan 100% di browser (tanpa backend). Bagian dari [Toolbox](https://howenantonio.github.io/Toolbox/).
+
+Stack: Vite + Svelte 5.
+
+## Fitur
+
+- Paste, upload, atau drag & drop JSON.
+- Tree yang bisa di-collapse, klik node untuk copy path.
+- Cari key/value, Format, Minify.
+- Sembunyikan field di semua object, lalu copy hasil JSON atau terapkan ke input.
 
 ## Development
 
 ```bash
 npm install
-npm run dev      # dev server
-npm run build    # build ke dist/
+npm run dev
+npm run build
 ```
-
-## Menambah tool baru
-
-1. Buat folder `src/tools/<nama-tool>/` berisi komponen Svelte.
-2. Daftarkan di `src/tools/registry.js`. Tool otomatis muncul di menu dan bisa diakses lewat `#/<id>`.
 
 ## Deploy
 
 Push ke `main` -> GitHub Actions build dan deploy ke GitHub Pages.
-Aktifkan sekali: repo **Settings -> Pages -> Source: GitHub Actions**.
+Situs: https://howenantonio.github.io/JSON-Viewer/
